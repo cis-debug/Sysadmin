@@ -262,7 +262,7 @@ pages.vm = function () {
   SB = SB || newBox();
   app.innerHTML = `<h1>Bac à sable Linux</h1>
     <p>Rien à installer. Tape une commande ou touche une suggestion, et regarde le serveur changer. <span class="mut">(Linux simulé : commandes de fichiers, comptes et droits.)</span></p>
-    <div class="card" id="quest"></div><div class="chips" id="sugg"></div>
+    <div class="card" id="quest"></div><details id="help"><summary>💡 Voir les commandes (en cas de besoin)</summary><div class="chips" id="sugg"></div></details>
     <div class="term"><div class="dots"><i></i><i></i><i></i> srv-labo</div><div id="out" aria-live="polite"></div>
       <form id="f"><code id="pr"></code><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Commande" placeholder="help"><button>▶</button></form></div>
     <h2>Le serveur en direct</h2><div class="card" id="tree"></div>
@@ -276,6 +276,7 @@ pages.vm = function () {
   const refresh = () => {
     const i = QUESTS.findIndex((q, k) => !SB["q" + k]);
     $("#quest").innerHTML = `<p>${QUESTS.map((_, k) => SB["q" + k] ? "⭐" : "☆").join(" ")}</p>` + (i < 0 ? "<h3>🏆 Tous les défis réussis</h3>" : `<h3>Défi ${i + 1} : ${esc(QUESTS[i][0])}</h3><p>${esc(QUESTS[i][1])}</p>`);
+    if ($("#help").dataset.q !== String(i)) { $("#help").dataset.q = i; $("#help").open = false; }
     $("#sugg").innerHTML = "";
     (i < 0 ? ["ls -l /srv", "help"] : QUESTS[i][2]).forEach(c => {
       const b = document.createElement("button"); b.type = "button"; b.textContent = c;
