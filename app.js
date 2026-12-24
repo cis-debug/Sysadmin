@@ -106,7 +106,7 @@ const pages = {
       try {
         const d = JSON.parse(await e.target.files[0].text());
         if (!d || typeof d.q !== "object") throw 0;
-        S = { q: d.q, tasks: d.tasks || {}, hard: d.hard || {}, tests: d.tests || [] }; save(); route();
+        S = { q: d.q, tasks: d.tasks || {}, hard: d.hard || {}, tests: d.tests || [], lab: d.lab || {} }; save(); route();
       } catch (x) { alert("Fichier de progression invalide."); }
     };
   },
