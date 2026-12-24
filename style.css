@@ -25,3 +25,17 @@ button,.btn{cursor:pointer}button:hover{border-color:var(--acc)}
 .opt{display:block;width:100%;text-align:left;margin:6px 0}.opt.good{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--card))}.opt.wrong{border-color:var(--bad)}
 details{margin:8px 0}summary{cursor:pointer}label.task{display:block;margin:6px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.sel{border-color:var(--acc)!important}
+.term{background:#060a14;color:#d5f5e6;border:1px solid var(--line);border-radius:14px;overflow:hidden;font:14px/1.5 ui-monospace,monospace}
+.dots{background:#161d33;color:#9aa7c4;padding:6px 12px}.dots i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff6b7d;margin-right:5px}.dots i+i{background:#ffc857}.dots i+i+i{background:#3ee6a8}
+#out{height:220px;overflow:auto;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .cmd{color:#fff;font-weight:700}.term .ok{color:#3ee6a8}.term .ko{color:#ff8a98}.term .hint{color:#ffc857}
+.term form{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px;border-top:1px solid #27314f}
+.term code{color:#3ee6a8}.term input{flex:1;min-width:180px;background:#10182c;color:#fff;font-family:inherit}.term button{background:#3ee6a8;color:#06120d}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chips button{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+.tile{border:1px solid var(--acc);border-radius:10px;padding:8px 12px;background:var(--card);animation:pop .4s}
+.bubble{background:color-mix(in srgb,var(--acc2) 18%,var(--card));border-radius:14px 14px 14px 2px;padding:10px 14px}
+.tree,.tree ul{list-style:none;margin:0;padding-left:14px}.tree ul{border-left:1px dashed var(--line)}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tile{animation:none}}
