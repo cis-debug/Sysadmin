@@ -1,0 +1,364 @@
+const BLOCS = ["Mise à niveau et intégration", "Réseaux fondamentaux", "Administration Windows, Linux et AD"];
+const CH = [];
+const C = (id, bloc, titre, rappel, cmd, pieges, exos, quiz, projet) =>
+  CH.push({ id, bloc, titre, rappel, cmd, pieges, exos, quiz, projet });
+/* Format quiz : [question, bonne réponse, mauvaise, mauvaise, explication] */
+
+C("reseaux", 0, "Réseaux : adressage IP, binaire, DNS, DHCP",
+["Une adresse IPv4 = 32 bits = 4 octets. Poids d'un octet : 128 64 32 16 8 4 2 1.",
+ "Classes (premier octet) : A 1-126, B 128-191, C 192-223, D 224-239 (multicast), E 240-255. 127 = boucle locale.",
+ "Plages privées : 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16. 169.254.x.x (APIPA) = aucun DHCP n'a répondu.",
+ "Hôtes utilisables = 2^(32 - préfixe) - 2.",
+ "DNS traduit un nom en IP (A, AAAA, CNAME, MX, PTR). DHCP distribue la configuration : Discover, Offer, Request, Ack (UDP 67/68)."],
+String.raw`ipconfig /all            (Windows)
+ipconfig /release && ipconfig /renew
+ip a ; ip route          (Linux)
+nslookup exemple.com
+ping 192.168.1.1`,
+["Confondre adresse réseau (bits hôte à 0) et broadcast (bits hôte à 1).",
+ "Le pas d'un sous-réseau = 256 - valeur du masque dans l'octet concerné (/26 : 256-192 = 64).",
+ "Un ping par IP qui marche mais pas par nom : c'est le DNS."],
+[["Convertis 200 en binaire et 10101100 en décimal.", "200 = 11001000 ; 10101100 = 172."],
+ ["Pour 192.168.10.77/26 : réseau, broadcast, nombre d'hôtes ?", "Réseau 192.168.10.64, broadcast 192.168.10.127, 62 hôtes."],
+ ["Découpe 192.168.1.0/24 en 4 sous-réseaux égaux.", "/26 : .0, .64, .128, .192 (62 hôtes chacun)."]],
+[["Combien d'hôtes utilisables en /27 ?", "30", "32", "62", "2^5 - 2 = 30."],
+ ["Quelle adresse est privée ?", "172.20.1.5", "172.32.1.5", "192.169.1.5", "La plage va de 172.16 à 172.31."],
+ ["Un PC a l'adresse 169.254.12.8. Que se passe-t-il ?", "Aucun serveur DHCP n'a répondu", "Le DNS est en panne", "L'adresse est publique", "C'est une adresse APIPA."],
+ ["Quel enregistrement DNS fait IP vers nom ?", "PTR", "MX", "CNAME", "PTR sert à la résolution inverse."],
+ ["Classe de l'adresse 150.10.1.1 ?", "B", "A", "C", "150 est entre 128 et 191."]],
+{ nom: "Plan d'adressage d'une PME", contexte: "Une entreprise de 4 services (Direction 10, Compta 25, Commercial 50, IT 12 postes) reçoit 192.168.50.0/24.",
+ taches: ["Calculer un plan VLSM, du plus grand service au plus petit", "Réserver passerelles, serveurs et plages DHCP", "Dessiner le schéma réseau", "Tester le plan avec des VM Proxmox ou VMware"],
+ preuve: ["Tableau d'adressage", "Schéma", "Captures de ping entre VM"] });
+
+C("windows", 0, "Windows : disques, utilisateurs, notifications, RAID",
+["Gestion des disques : <code>diskmgmt.msc</code>. MBR : 2 To max et 4 partitions principales ; GPT : au-delà.",
+ "Utilisateurs locaux : <code>lusrmgr.msc</code> (éditions Pro). Compte standard pour le quotidien.",
+ "Notifications : Paramètres > Système > Notifications (ne pas déranger, par application).",
+ "RAID 0 : vitesse, aucune tolérance. RAID 1 : miroir. RAID 5 : 3 disques min, 1 panne. RAID 6 : 4 min, 2 pannes. RAID 10 : 4 min.",
+ "Le RAID n'est pas une sauvegarde."],
+String.raw`diskpart
+  list disk
+  select disk 1        (vérifier la taille avant tout)
+  convert gpt
+  create partition primary
+  format fs=ntfs quick label=DATA
+  assign letter=E
+net user alice * /add
+net localgroup Utilisateurs alice /add`,
+["« clean » dans diskpart efface la table du mauvais disque en une seconde.",
+ "Capacité RAID 5 = (n-1) × plus petit disque ; RAID 6 = (n-2) ×.",
+ "Un compte Administrateur pour tout le monde est une faute grave en entreprise."],
+[["4 disques de 2 To : capacité en RAID 0, 5, 6, 10 ?", "8 To, 6 To, 4 To, 4 To."],
+ ["Ajoute 2 disques virtuels à une VM Windows et crée un volume en miroir.", "diskmgmt.msc > clic droit > Nouveau volume en miroir (disques dynamiques) ou Espaces de stockage."],
+ ["Crée un utilisateur standard et désactive les notifications d'une application.", "net user nom * /add, puis Paramètres > Système > Notifications."]],
+[["Quel RAID tolère 2 pannes de disques quelconques ?", "RAID 6", "RAID 5", "RAID 0", "RAID 6 a une double parité."],
+ ["3 disques de 4 To en RAID 5 offrent :", "8 To", "12 To", "4 To", "(3-1) × 4."],
+ ["Pour un disque de 4 To, on choisit :", "GPT", "MBR", "FAT32", "MBR est limité à 2 To."],
+ ["Quelle console gère les partitions ?", "diskmgmt.msc", "devmgmt.msc", "services.msc", "devmgmt = périphériques."]],
+{ nom: "Poste de travail d'entreprise", contexte: "Préparer le poste d'un nouvel employé dans une VM.",
+ taches: ["Installer Windows et séparer système et données", "Créer un compte standard et un compte administrateur", "Configurer les notifications", "Simuler la panne d'un disque d'un miroir et le remplacer", "Faire un snapshot final"],
+ preuve: ["Procédure d'installation d'une page", "Captures avant et après la panne"] });
+
+C("linux", 0, "Linux : introduction, commandes, chmod",
+["Linux = un noyau ; les distributions (Debian, Ubuntu, Rocky) ajoutent les outils.",
+ "Arborescence : /etc (config), /home, /var/log (journaux), /root, /tmp.",
+ "Droits : r=4, w=2, x=1 pour propriétaire, groupe, autres. 750 = rwxr-x---.",
+ "Sur un dossier, x permet d'y entrer et r de lister son contenu."],
+String.raw`pwd ; ls -la ; cd /var/log
+mkdir projet ; cp a b ; mv a b ; rm -r dossier
+cat ; less ; tail -f /var/log/syslog
+grep -i "erreur" fichier ; find /etc -name "*.conf"
+sudo apt update && sudo apt install paquet
+chmod 640 f ; chmod u+x script.sh
+chown alice:compta f
+systemctl status ssh ; journalctl -u ssh`,
+["chmod 777 « pour que ça marche » : refusé en entreprise.",
+ "rm -rf n'a pas de corbeille. Relire le chemin avant Entrée.",
+ "Sur Debian récent, /var/log/syslog peut être absent : utiliser journalctl."],
+[["Traduis rwxr-xr-- en octal.", "754."],
+ ["Crée /srv/compta accessible en écriture au groupe compta uniquement.", "sudo groupadd compta ; sudo mkdir /srv/compta ; sudo chgrp compta /srv/compta ; sudo chmod 2770 /srv/compta"],
+ ["Trouve les fichiers de plus de 10 Mo dans /var.", "sudo find /var -type f -size +10M"]],
+[["chmod 640 donne au groupe :", "lecture seule", "lecture et écriture", "aucun droit", "4 = r."],
+ ["Où se trouvent les fichiers de configuration ?", "/etc", "/var", "/bin", "/etc."],
+ ["Quelle commande suit un journal en direct ?", "tail -f", "cat -n", "head", "-f = follow."],
+ ["Changer le propriétaire d'un fichier :", "chown", "chmod", "passwd", "chmod change les droits."]],
+{ nom: "Serveur de fichiers Linux de base", contexte: "Une Debian 13 en VM pour deux équipes.",
+ taches: ["Installer Debian sans interface graphique", "Créer 2 groupes et 4 utilisateurs", "Créer des dossiers par équipe avec setgid", "Activer SSH par clé", "Écrire un script de sauvegarde avec tar et cron"],
+ preuve: ["Script commenté sur GitHub", "Sortie de ls -l", "Test de restauration"] });
+
+C("osi", 1, "Modèles OSI et TCP/IP, équipements réseau",
+["OSI : 1 Physique, 2 Liaison, 3 Réseau, 4 Transport, 5 Session, 6 Présentation, 7 Application.",
+ "TCP/IP : Accès réseau, Internet, Transport, Application.",
+ "Hub (couche 1), switch (2, adresses MAC), routeur (3, adresses IP), pare-feu (3-4, voire 7).",
+ "TCP : connexion fiable (SYN, SYN-ACK, ACK). UDP : rapide, sans garantie."],
+String.raw`arp -a
+tracert 8.8.8.8      (Windows)
+traceroute 8.8.8.8   (Linux)
+ss -tulpn`,
+["Trame = couche 2, paquet = couche 3, segment = couche 4.",
+ "Diagnostiquer de bas en haut : câble, IP, passerelle, DNS, service."],
+[["À quelle couche : MAC, IP, port, HTTP ?", "2, 3, 4, 7."],
+ ["Un site est inaccessible : donne ton ordre de tests.", "Lien, ipconfig, ping passerelle, ping IP externe, nslookup, port 443."]],
+[["Un switch classique se base sur :", "l'adresse MAC", "l'adresse IP", "le numéro de port TCP", "Couche 2."],
+ ["La couche 4 s'appelle :", "Transport", "Réseau", "Session", "TCP et UDP."],
+ ["La poignée de main TCP est :", "SYN, SYN-ACK, ACK", "Discover, Offer, Ack", "ACK, SYN, FIN", "3 étapes."]],
+{ nom: "Analyse d'une connexion web", contexte: "Un utilisateur dit « Internet est lent ».",
+ taches: ["Capturer avec Wireshark une requête DNS puis TCP puis TLS", "Associer chaque trame aux couches OSI", "Rédiger une méthode de diagnostic en 7 étapes"],
+ preuve: ["Captures annotées (sans données personnelles)", "Fiche de diagnostic"] });
+
+C("ports", 1, "IP, DNS, ports et chiffrement",
+["Ports : 21 FTP, 22 SSH/SFTP, 23 Telnet, 25 SMTP, 53 DNS, 67/68 DHCP, 80 HTTP, 88 Kerberos, 110 POP3, 123 NTP, 143 IMAP, 389 LDAP, 443 HTTPS, 445 SMB, 636 LDAPS, 3389 RDP.",
+ "Symétrique (AES) : une clé partagée, rapide. Asymétrique (RSA, Ed25519) : clé publique et clé privée.",
+ "Hachage (SHA-256) : empreinte à sens unique, ce n'est pas du chiffrement.",
+ "HTTPS = HTTP + TLS avec un certificat."],
+String.raw`ssh-keygen -t ed25519
+ssh-copy-id user@serveur
+sha256sum fichier
+Test-NetConnection serveur -Port 443`,
+["La clé privée ne quitte jamais votre machine et ne va jamais sur GitHub.",
+ "Telnet et FTP envoient les mots de passe en clair."],
+[["Quels ports ouvrir pour un serveur web administré à distance ?", "80 et 443, et 22 limité aux IP d'administration."],
+ ["Différence entre chiffrer et hacher ?", "Le chiffrement se déchiffre avec une clé ; le hachage ne se renverse pas."]],
+[["Port de RDP ?", "3389", "3306", "22", "Bureau à distance."],
+ ["AES est un chiffrement :", "symétrique", "asymétrique", "de hachage", "Même clé des deux côtés."],
+ ["Port de SMB ?", "445", "389", "110", "Partages Windows."],
+ ["En SSH, on copie sur le serveur :", "la clé publique", "la clé privée", "les deux clés", "La privée reste chez vous."]],
+{ nom: "Accès distant sécurisé", contexte: "Remplacer les connexions par mot de passe sur un serveur.",
+ taches: ["Configurer SSH par clé", "Désactiver la connexion root et par mot de passe", "Vérifier les ports ouverts avec ss", "Garder une session ouverte pendant le test"],
+ preuve: ["Extrait de sshd_config", "Liste des ports avant et après"] });
+
+C("cisco", 1, "Cisco : VLAN, ACL, NAT",
+["Modes : > utilisateur, # privilégié, (config)# configuration.",
+ "VLAN : sépare des réseaux sur un même switch. Port access = un VLAN ; trunk (802.1Q) = plusieurs.",
+ "Routage inter-VLAN : sous-interfaces (router-on-a-stick) ou switch de niveau 3.",
+ "ACL lues de haut en bas, avec un « deny any » implicite à la fin.",
+ "PAT (NAT overload) : de nombreuses IP privées derrière une IP publique."],
+String.raw`enable
+configure terminal
+vlan 10
+ name COMPTA
+interface g0/1
+ switchport mode access
+ switchport access vlan 10
+interface g0/24
+ switchport mode trunk
+! Routeur
+interface g0/0
+ no shutdown
+interface g0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+ ip nat inside
+interface g0/1
+ ip address dhcp
+ ip nat outside
+ no shutdown
+access-list 1 permit 192.168.0.0 0.0.255.255
+ip nat inside source list 1 interface g0/1 overload
+end
+copy running-config startup-config`,
+["Les ACL utilisent un masque inversé (wildcard) : /24 = 0.0.0.255.",
+ "Oublier « permit ip any any » bloque tout le reste.",
+ "Sans copy running-config startup-config, tout est perdu au redémarrage."],
+[["Interdis au VLAN 20 le SSH vers le VLAN 10, autorise le reste.", "access-list 100 deny tcp 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255 eq 22 ; access-list 100 permit ip any any ; puis sur g0/0.20 : ip access-group 100 in"],
+ ["Quelles commandes vérifient VLAN, trunk et NAT ?", "show vlan brief ; show interfaces trunk ; show ip nat translations"]],
+[["Un port trunk transporte :", "plusieurs VLAN étiquetés", "un seul VLAN", "uniquement le NAT", "Norme 802.1Q."],
+ ["Wildcard d'un /24 :", "0.0.0.255", "255.255.255.0", "0.0.255.255", "Inverse du masque."],
+ ["À la fin d'une ACL, il y a :", "un deny implicite", "un permit implicite", "rien", "Tout ce qui n'est pas permis est refusé."]],
+{ nom: "Réseau segmenté de PME", contexte: "Packet Tracer : VLAN Compta, Commercial, IT et un accès Internet simulé.",
+ taches: ["Créer 3 VLAN et le trunk", "Mettre en place le routage inter-VLAN", "Autoriser seulement l'IT à administrer en SSH", "Configurer le PAT", "Sauvegarder les configurations"],
+ preuve: ["Fichier .pkt", "Matrice des flux", "Sorties show"] });
+
+C("secu", 1, "Pare-feu, sécurité et configuration réseau",
+["Principe du moindre privilège : tout fermer, puis ouvrir le nécessaire.",
+ "DMZ : zone des serveurs exposés, séparée du réseau interne.",
+ "Pare-feu à états : les réponses d'une connexion autorisée reviennent automatiquement.",
+ "Socle : mises à jour, MFA, sauvegardes, journaux."],
+String.raw`sudo ufw default deny incoming
+sudo ufw allow 22/tcp      # AVANT enable
+sudo ufw allow 80,443/tcp
+sudo ufw enable
+sudo ufw status numbered
+# Windows
+New-NetFirewallRule -DisplayName "Web" -Direction Inbound -Protocol TCP -LocalPort 80 -Action Allow`,
+["Activer un pare-feu à distance sans autoriser SSH vous enferme dehors.",
+ "Désactiver le pare-feu pour tester puis oublier de le réactiver."],
+[["Autorise SSH uniquement depuis 192.168.99.0/24.", "sudo ufw allow from 192.168.99.0/24 to any port 22 proto tcp (et supprimer la règle SSH ouverte à tous)."],
+ ["Que mettre en DMZ : serveur web public ou contrôleur de domaine ?", "Le serveur web. Jamais le contrôleur de domaine."]],
+[["La politique entrante recommandée est :", "tout refuser par défaut", "tout autoriser", "autoriser le réseau public", "Moindre privilège."],
+ ["Une DMZ sert à :", "isoler les services exposés", "accélérer le Wi-Fi", "stocker les sauvegardes", "Elle limite les dégâts."]],
+{ nom: "Pare-feu de bordure avec pfSense ou OPNsense", contexte: "Sur Proxmox : WAN, LAN et DMZ.",
+ taches: ["Créer les ponts réseau isolés", "Installer le pare-feu avec 3 interfaces", "Publier un serveur web de DMZ par NAT", "Bloquer DMZ vers LAN", "Exporter la configuration"],
+ preuve: ["Schéma", "Tableau des règles", "Tests autorisés et bloqués"] });
+
+C("adds", 2, "Active Directory : ADDS, OU, groupes, utilisateurs, RSAT",
+["AD DS centralise comptes et droits. Le contrôleur de domaine a une IP fixe et héberge en général le DNS.",
+ "OU = rangement et application de GPO ; groupe = attribution de droits.",
+ "Méthode AGDLP : Comptes > groupes Globaux > groupes Domaine Local > Permissions.",
+ "RSAT : administrer le serveur depuis un poste client (fonctionnalités facultatives)."],
+String.raw`Rename-Computer SRV-DC01 -Restart
+Install-WindowsFeature AD-Domain-Services -IncludeManagementTools
+Install-ADDSForest -DomainName "corp.lan" -InstallDns
+New-ADOrganizationalUnit -Name "Compta" -Path "DC=corp,DC=lan"
+New-ADGroup -Name "GG_Compta" -GroupScope Global -Path "OU=Compta,DC=corp,DC=lan"
+New-ADUser -Name "Alice Martin" -SamAccountName amartin -Path "OU=Compta,DC=corp,DC=lan" -AccountPassword (Read-Host -AsSecureString) -Enabled $true -ChangePasswordAtLogon $true
+Add-ADGroupMember GG_Compta -Members amartin
+# Sur le client Windows 10/11
+Get-WindowsCapability -Online -Name Rsat.ActiveDirectory* | Add-WindowsCapability -Online`,
+["Le DNS du client doit pointer vers le contrôleur de domaine, sinon la jonction échoue.",
+ "On n'applique pas une GPO à un groupe par simple liaison : elle se lie à un site, un domaine ou une OU.",
+ "Windows 10 n'est plus pris en charge depuis octobre 2025 : à garder pour le labo."],
+[["Crée les OU Direction, Compta, IT avec une OU Utilisateurs chacune.", "New-ADOrganizationalUnit avec -Path vers l'OU parente."],
+ ["Pourquoi GG_Compta puis DL_Compta_RW ?", "AGDLP : on change les membres sans retoucher les permissions NTFS."]],
+[["Avant de joindre le domaine, le DNS du client pointe vers :", "le contrôleur de domaine", "8.8.8.8", "la box", "Le client trouve le domaine par DNS."],
+ ["Dans AGDLP, les permissions se donnent aux groupes :", "de domaine local", "globaux", "universels", "DL = ressource."],
+ ["Une GPO ne peut pas être liée directement à :", "un groupe", "une OU", "un domaine", "Les groupes servent au filtrage."]],
+{ nom: "Annuaire de l'entreprise NovaTech", contexte: "40 employés, 4 services, domaine corp.lan.",
+ taches: ["Installer le contrôleur de domaine", "Créer la structure OU", "Importer les comptes depuis un CSV", "Appliquer AGDLP", "Joindre un client et installer RSAT"],
+ preuve: ["Capture de l'arborescence", "CSV fictif et script", "Connexion d'un utilisateur"] });
+
+C("gpo", 2, "DHCP Windows, GPO et lecteur mappé",
+["Un serveur DHCP du domaine doit être autorisé dans AD. Étendue, exclusions, réservations, options 003 (passerelle), 006 (DNS), 015 (domaine).",
+ "Ordre des GPO : Local, Site, Domaine, OU (LSDOU). La dernière appliquée l'emporte, sauf « Appliqué ».",
+ "Lecteur mappé : Configuration utilisateur > Préférences > Paramètres Windows > Mappages de lecteurs."],
+String.raw`Install-WindowsFeature DHCP -IncludeManagementTools
+Add-DhcpServerInDC
+Add-DhcpServerv4Scope -Name LAN -StartRange 192.168.10.100 -EndRange 192.168.10.200 -SubnetMask 255.255.255.0
+Set-DhcpServerv4OptionValue -ScopeId 192.168.10.0 -Router 192.168.10.1 -DnsServer 192.168.10.10 -DnsDomain corp.lan
+gpupdate /force
+gpresult /r`,
+["Deux DHCP sur le même réseau (la box ou VMware NAT) : désactiver celui de VMware ou isoler le réseau.",
+ "Une GPO utilisateur liée à une OU qui ne contient que des ordinateurs ne s'applique pas (sans traitement en boucle)."],
+[["Crée une réservation DHCP pour une imprimante.", "Console DHCP > Réservations > adresse MAC + IP."],
+ ["Mappe P: vers \\\\SRV\\Compta pour les membres de GG_Compta.", "Préférence de mappage + ciblage au niveau de l'élément sur le groupe."]],
+[["Option DHCP pour la passerelle :", "003", "006", "015", "006 = DNS."],
+ ["Quelle commande montre les GPO appliquées ?", "gpresult /r", "gpupdate /force", "netstat", "gpupdate actualise seulement."],
+ ["Dernière GPO appliquée dans LSDOU :", "OU", "Site", "Domaine", "Elle l'emporte par défaut."]],
+{ nom: "Postes configurés automatiquement", contexte: "Un poste neuf doit être utilisable sans réglage manuel.",
+ taches: ["Créer l'étendue DHCP avec options", "GPO de mot de passe au niveau domaine", "GPO lecteur mappé par service", "GPO fond d'écran et restriction du panneau de configuration", "Vérifier avec gpresult"],
+ preuve: ["Rapport gpresult /h", "Capture du bail DHCP"] });
+
+C("ntfs", 2, "Partages, NTFS, stockage et sauvegarde Windows Server",
+["Accès réseau : le résultat le plus restrictif entre droits de partage et droits NTFS.",
+ "Un refus explicite l'emporte en général. Les droits sont hérités du dossier parent.",
+ "Sauvegarde Windows Server : volumes, état du système, restauration testée.",
+ "Règle 3-2-1 : 3 copies, 2 supports, 1 hors site."],
+String.raw`New-Item D:\Partages\Compta -ItemType Directory
+New-SmbShare -Name Compta -Path D:\Partages\Compta -ChangeAccess "Utilisateurs authentifiés"
+icacls D:\Partages\Compta /inheritance:d
+icacls D:\Partages\Compta /remove "Utilisateurs"
+icacls D:\Partages\Compta /grant "CORP\DL_Compta_RW:(OI)(CI)M"
+Install-WindowsFeature Windows-Server-Backup
+wbadmin start backup -backupTarget:E: -include:D: -systemState -quiet`,
+["Les noms de groupes intégrés changent avec la langue du serveur.",
+ "Une sauvegarde jamais restaurée n'est pas une sauvegarde fiable.",
+ "Un snapshot de VM ne remplace pas une sauvegarde."],
+[["Partage en Lecture, NTFS en Modification : droit réseau effectif ?", "Lecture."],
+ ["Supprime un fichier puis restaure-le.", "Windows Server Backup > Récupérer > Fichiers et dossiers."]],
+[["Partage Contrôle total + NTFS Lecture donne par le réseau :", "Lecture", "Contrôle total", "Aucun accès", "Le plus restrictif."],
+ ["3-2-1 signifie :", "3 copies, 2 supports, 1 hors site", "3 serveurs, 2 disques, 1 RAID", "3 jours, 2 semaines, 1 mois", "Règle de sauvegarde."],
+ ["Sauvegarder l'état système d'un DC inclut :", "l'annuaire AD", "les fichiers des postes clients", "la configuration du switch", "NTDS et SYSVOL."]],
+{ nom: "Serveur de fichiers avec plan de reprise", contexte: "La Compta a supprimé un dossier : il faut le récupérer.",
+ taches: ["Ajouter des disques et créer un volume de données", "Créer les partages avec AGDLP", "Planifier la sauvegarde quotidienne", "Supprimer puis restaurer un dossier en chronométrant"],
+ preuve: ["Matrice des droits", "Procédure de restauration", "Temps mesuré"] });
+
+C("wds", 2, "WDS : déploiement par le réseau",
+["WDS permet le démarrage PXE d'un poste pour installer Windows. Il s'appuie sur AD, DNS et DHCP.",
+ "Image de démarrage (boot.wim) et image d'installation (install.wim).",
+ "Sur Windows Server 2025, l'installation via le boot.wim du média n'est pas prise en charge. Pour le labo : Server 2022 + image Windows 10 (avertissement de dépréciation).",
+ "Microsoft annonce la dépréciation du rôle WDS dans la version suivante de Windows Server : apprenez le principe, citez les alternatives."],
+String.raw`Install-WindowsFeature WDS -IncludeManagementTools
+# Puis console wdsmgmt.msc : configurer, ajouter boot.wim et install.wim
+# Si DHCP est sur le même serveur :
+wdsutil /Set-Server /UseDhcpPorts:No /DhcpOption60:Yes`,
+["DHCP et WDS sur la même machine sans la configuration du port 67.",
+ "Client PXE sur un autre VLAN sans relais (ip helper-address).",
+ "Le mode UEFI ou BIOS de la VM doit correspondre à l'image."],
+[["Que vérifier si le client n'obtient rien en PXE ?", "Même réseau, bail DHCP, service WDS démarré, ordre de boot."]],
+[["PXE permet de :", "démarrer par le réseau", "chiffrer un disque", "sauvegarder AD", "Preboot eXecution Environment."],
+ ["Pour un client sur un autre VLAN, on ajoute :", "un relais DHCP", "un second domaine", "un RAID", "ip helper-address."]],
+{ nom: "Déploiement d'une salle de postes", contexte: "Installer des postes sans clé USB (labo isolé).",
+ taches: ["Installer WDS sur Server 2022", "Ajouter les images", "Déployer une VM en PXE", "Documenter la migration possible vers une autre solution"],
+ preuve: ["Captures du démarrage PXE", "Note sur les limites de WDS"] });
+
+C("ps", 2, "PowerShell pour l'administrateur",
+["Format Verbe-Nom. Les commandes transmettent des objets dans le pipeline.",
+ "Aide : Get-Help, Get-Command, Get-Member.",
+ "-WhatIf simule une action avant de l'exécuter."],
+String.raw`Get-Service | Where-Object Status -eq 'Stopped'
+Get-ADUser -Filter * | Select-Object Name, Enabled
+Import-Csv .\users.csv | ForEach-Object {
+  New-ADUser -Name $_.Nom -SamAccountName $_.Login -WhatIf
+}
+Get-Volume | Export-Csv volumes.csv -NoTypeInformation`,
+["Écrire un mot de passe en clair dans un script publié sur GitHub.",
+ "Lancer un script de masse sans -WhatIf."],
+[["Liste les 5 processus qui consomment le plus de mémoire.", "Get-Process | Sort-Object WS -Descending | Select-Object -First 5"],
+ ["Trouve les comptes AD désactivés.", "Search-ADAccount -AccountDisabled"]],
+[["Que fait -WhatIf ?", "Simule sans modifier", "Force l'exécution", "Affiche l'aide", "Indispensable avant une action de masse."],
+ ["Le pipeline PowerShell transmet :", "des objets", "uniquement du texte", "des fichiers", "D'où Select-Object."]],
+{ nom: "Arrivée d'un employé en un script", contexte: "Les RH envoient un CSV chaque lundi.",
+ taches: ["Lire et valider le CSV", "Créer compte, groupes et dossier personnel", "Gérer les doublons et les erreurs avec try/catch", "Produire un journal"],
+ preuve: ["Script sur GitHub", "CSV fictif", "Exemple de journal"] });
+
+C("apache", 2, "Serveur web Apache 2 et Virtual Hosts",
+["Apache sert plusieurs sites sur une IP grâce aux Virtual Hosts (ServerName).",
+ "Fichiers : /etc/apache2/sites-available, activés dans sites-enabled.",
+ "Journaux : /var/log/apache2/."],
+String.raw`sudo apt install apache2
+sudo mkdir -p /var/www/intra
+sudo nano /etc/apache2/sites-available/intra.conf
+<VirtualHost *:80>
+    ServerName intra.corp.lan
+    DocumentRoot /var/www/intra
+    ErrorLog ${"$"}{APACHE_LOG_DIR}/intra_error.log
+</VirtualHost>
+sudo a2ensite intra
+sudo apache2ctl configtest
+sudo systemctl reload apache2`,
+["Oublier l'enregistrement DNS (ou le fichier hosts) pour le ServerName.",
+ "Recharger sans configtest."],
+[["Crée deux sites sur la même IP.", "Deux fichiers .conf avec des ServerName différents, puis a2ensite."],
+ ["Erreur 403 : que vérifier ?", "Droits des dossiers, directive Require, présence d'un index, journal d'erreurs."]],
+[["Activer un site :", "a2ensite", "a2enmod", "apt enable", "a2enmod active un module."],
+ ["Les Virtual Hosts par nom se distinguent par :", "ServerName", "l'adresse MAC", "le nom du fichier", "L'en-tête Host."]],
+{ nom: "Intranet et vitrine sur un même serveur", contexte: "Deux sites : intra.corp.lan et www.corp.lan.",
+ taches: ["Installer Apache", "Créer 2 Virtual Hosts", "Ajouter les enregistrements DNS", "Ajouter HTTPS avec un certificat auto-signé", "Ouvrir seulement les ports utiles"],
+ preuve: ["Fichiers .conf", "Captures des deux sites"] });
+
+C("ftp", 2, "FTP avec vsFTPd",
+["FTP : port 21 pour le contrôle ; en mode passif, une plage de ports pour les données.",
+ "FTPS = FTP + TLS. SFTP est un autre protocole, basé sur SSH.",
+ "chroot enferme l'utilisateur dans son dossier."],
+String.raw`sudo apt install vsftpd
+sudo nano /etc/vsftpd.conf
+  anonymous_enable=NO
+  local_enable=YES
+  write_enable=YES
+  chroot_local_user=YES
+  user_sub_token=$USER
+  local_root=/home/$USER/ftp     # ftp non inscriptible, sous-dossier inscriptible
+  ssl_enable=YES                 # ajouter rsa_cert_file et rsa_private_key_file
+  pasv_min_port=40000
+  pasv_max_port=40100
+sudo systemctl restart vsftpd`,
+["Erreur 500 liée au chroot : la racine est inscriptible.",
+ "Pare-feu sans la plage passive : connexion OK mais liste vide."],
+[["Quels ports ouvrir pour ce serveur ?", "21/tcp et 40000-40100/tcp."]],
+[["SFTP utilise :", "le port 22 (SSH)", "le port 21", "le port 443", "Ce n'est pas FTPS."],
+ ["Que fait chroot_local_user=YES ?", "Enferme l'utilisateur dans son dossier", "Autorise les anonymes", "Active TLS", "Isolation."]],
+{ nom: "Dépôt de fichiers pour prestataires", contexte: "Deux prestataires doivent déposer des fichiers sans voir ceux des autres.",
+ taches: ["Installer vsftpd", "Créer les comptes isolés", "Activer TLS", "Configurer le pare-feu", "Tester avec FileZilla et lire les journaux"],
+ preuve: ["Configuration anonymisée", "Test d'isolation"] });
+
+const FINAL = { nom: "Projet final : l'infrastructure NovaTech", contexte: "Tout assembler sur Proxmox ou VMware.",
+ taches: ["Pare-feu avec WAN, LAN et DMZ", "Contrôleur de domaine, DNS et DHCP", "Serveur de fichiers, GPO et sauvegarde", "Apache et vsftpd en DMZ", "Simuler 3 pannes et rédiger les rapports d'incident"],
+ preuve: ["Dossier d'architecture", "Plan d'adressage", "Vidéo de démonstration de 3 minutes"] };
+
+const TICKETS = [
+["« Je n'ai plus Internet » : le PC a l'adresse 169.254.3.4.", "Vérifier câble et VLAN du port, service DHCP, étendue pleine, puis ipconfig /renew."],
+["Le ping 8.8.8.8 marche mais aucun site ne s'ouvre.", "Problème DNS : ipconfig /all, nslookup, serveur DNS configuré, service DNS."],
+["Un utilisateur ne voit pas le lecteur P:.", "gpresult /r, OU du compte, appartenance au groupe (rouvrir la session), ciblage, accès \\\\serveur\\partage."],
+["« Accès refusé » sur un partage alors que l'utilisateur est dans le bon groupe.", "Fermer et rouvrir la session (jeton), droits de partage et NTFS, refus explicite, onglet Accès effectif."],
+["La jonction au domaine échoue.", "DNS du client vers le DC, résolution de corp.lan, heure synchronisée (Kerberos : 5 min), réseau."],
+["Apache ne redémarre pas après modification.", "apache2ctl configtest, journalctl -u apache2, port 80 déjà pris (ss -tulpn)."]];
