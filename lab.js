@@ -43,17 +43,6 @@ const MISSIONS = {
     ["Sauvegarder la configuration", /^(copy running-config startup-config|copy run start|write memory|wr)$/i, "copy running-config startup-config", "[OK]"]] }
 };
 
-/* ===== Vraie machine Linux dans le navigateur (émulateur v86) ===== */
-const V86 = "https://cdn.jsdelivr.net/npm/v86@latest/build/";
-const BIOS = "https://cdn.jsdelivr.net/gh/copy/v86@master/bios/";
-let vm = null, vmRun = 0;
-function stopVM() { vmRun++; if (vm) { try { vm.destroy(); } catch (e) {} vm = null; } }
-const loadEmulator = () => window.V86 || window.V86Starter ? Promise.resolve() : new Promise((ok, ko) => {
-  const s = document.createElement("script");
-  s.src = V86 + "libv86.js"; s.onload = ok; s.onerror = () => { s.remove(); ko(new Error("Émulateur inaccessible (réseau).")); };
-  document.head.appendChild(s);
-});
-
 /* Explications par étape : [qui parle, message, à quoi sert la commande, [mot, sens]..., élément ajouté au schéma] */
 const H = {
 linux: [
@@ -279,10 +268,7 @@ pages.vm = function () {
     <h2>Le serveur en direct</h2><div class="card" id="tree"></div>
     <p class="mut">r = lire, w = écrire, x = entrer. Trois blocs : propriétaire, groupe, autres.</p>
     <p><button id="reset" type="button">Repartir de zéro</button></p>
-    <details class="card"><summary>Mode avancé : démarrer un vrai Linux (fichier ISO nécessaire)</summary>
-      <ol><li>Télécharge <code>linux.iso</code> depuis la section <em>Testing</em> du <a href="https://github.com/copy/v86" target="_blank" rel="noopener">projet v86</a>.</li><li>Choisis le fichier ci-dessous.</li><li>Appuie sur Démarrer, puis clique dans l'écran noir.</li></ol>
-      <input type="file" id="iso" accept=".iso" aria-label="Image ISO"> <button id="start" class="primary">Démarrer</button> <button id="stop">Arrêter</button><p id="st" class="mut" role="status"></p>
-      <div id="screen" tabindex="0" style="background:#000;color:#ddd;overflow:auto;border-radius:10px;padding:8px"><div style="white-space:pre;font:14px monospace;line-height:14px"></div><canvas style="display:none"></canvas></div></details>`;
+`;
   const out = $("#out"), input = $("#in");
   const print = (t, cls = "") => { const d = document.createElement("div"); d.className = cls; d.textContent = t; out.appendChild(d); out.scrollTop = out.scrollHeight; };
   const prompt = () => `${SB.box.user}@srv-labo:${SB.box.cwd}${SB.box.user === "root" ? "#" : "$"}`;
@@ -312,31 +298,7 @@ pages.vm = function () {
     QUESTS.forEach((q, k) => { if (!SB["q" + k] && (k === 0 || SB["q" + (k - 1)]) && q[3](SB)) { SB["q" + k] = true; print("⭐ Défi réussi : " + q[0], "ok"); } });
     refresh();
   };
-  $("#reset").onclick = () => { stopVM(); SB = newBox(); pages.vm(); };
+  $("#reset").onclick = () => { SB = newBox(); pages.vm(); };
   refresh();
-  const status = t => { const e = $("#st"); if (e) e.textContent = t; };
-  $("#stop").onclick = () => { stopVM(); status("VM arrêtée."); };
-  $("#start").onclick = async () => {
-    stopVM();
-    const run = vmRun;
-    try {
-      status("Chargement…");
-      const file = $("#iso").files[0];
-      let cdrom;
-      if (file) cdrom = { buffer: await file.arrayBuffer() };
-      else {
-        const r = await fetch("vm/linux.iso").catch(() => null);
-        if (!r || !r.ok) return status("Aucune image : choisis un fichier ISO.");
-        cdrom = { buffer: await r.arrayBuffer() };
-      }
-      await loadEmulator();
-      if (run !== vmRun) return;
-      const Emulator = window.V86 || window.V86Starter;
-      vm = new Emulator({ wasm_path: V86 + "v86.wasm", memory_size: 128 * 1024 * 1024, vga_memory_size: 2 * 1024 * 1024,
-        screen_container: $("#screen"), bios: { url: BIOS + "seabios.bin" }, vga_bios: { url: BIOS + "vgabios.bin" }, cdrom, autostart: true });
-      status("VM lancée. Le démarrage peut prendre un moment.");
-    } catch (e) { status("Échec : " + e.message); }
-  };
 };
-addEventListener("hashchange", stopVM);
 route();

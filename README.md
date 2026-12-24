@@ -14,7 +14,5 @@ Tout est dans `data.js`. Un appel `C(...)` = un chapitre. Dans le quiz, la premi
 ## Progression
 Enregistrée dans le navigateur. Utiliser Exporter / Importer pour changer d'appareil.
 
-## VM Linux intégrée
-L'émulateur v86 et son BIOS sont chargés depuis jsDelivr. L'image ISO n'est pas fournie :
-télécharger `linux.iso` depuis les liens de la section Testing de https://github.com/copy/v86,
-puis la choisir dans la page, ou la déposer dans `vm/linux.iso` du dépôt (vérifier sa licence avant de la publier).
+## Bac à sable
+Linux simulé en JavaScript : aucun fichier à fournir.
