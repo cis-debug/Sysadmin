@@ -1,4 +1,4 @@
-const BLOCS = ["Mise à niveau et intégration", "Réseaux fondamentaux", "Administration Windows, Linux et AD"];
+const BLOCS = ["Mise à niveau et intégration", "Réseaux fondamentaux", "Administration Windows, Linux et AD", "Cloud computing et AWS"];
 const CH = [];
 const C = (id, bloc, titre, rappel, cmd, pieges, exos, quiz, projet) =>
   CH.push({ id, bloc, titre, rappel, cmd, pieges, exos, quiz, projet });
@@ -351,6 +351,116 @@ sudo systemctl restart vsftpd`,
  taches: ["Installer vsftpd", "Créer les comptes isolés", "Activer TLS", "Configurer le pare-feu", "Tester avec FileZilla et lire les journaux"],
  preuve: ["Configuration anonymisée", "Test d'isolation"] });
 
+C("cloud", 3, "Cloud computing : bases, hyperviseurs, déploiement",
+["Le cloud computing, c'est <strong>louer</strong> de l'informatique par Internet et la payer selon l'usage. Comme l'électricité : on n'achète pas la centrale.",
+ "Les 5 caractéristiques : libre-service à la demande, accès par le réseau, mutualisation des ressources, élasticité rapide, service mesuré.",
+ "Une machine virtuelle (VM) est un ordinateur simulé. L'hyperviseur partage la vraie machine entre les VM. Type 1, sur le matériel : Proxmox VE, ESXi, Hyper-V. Type 2, sur un système : VMware Workstation, VirtualBox.",
+ "4 modes de déploiement : <strong>public</strong> (ouvert à tous les clients), <strong>privé</strong> (une seule organisation), <strong>communautaire</strong> (plusieurs organisations aux besoins communs), <strong>hybride</strong> (au moins deux des précédents, reliés).",
+ "Multicloud : utiliser plusieurs fournisseurs (AWS et Azure, par exemple). Ce n'est pas un des 4 modes."],
+String.raw`systemd-detect-virt      (Linux : suis-je dans une VM ?)
+systeminfo               (Windows : voir les informations Hyper-V)
+qm list                  (Proxmox : lister les VM)`,
+["Confondre hybride (public et privé reliés) et multicloud (plusieurs fournisseurs).",
+ "Croire que le cloud est toujours moins cher : une ressource oubliée continue d'être facturée."],
+[["Une banque garde les données clients chez elle et héberge son site chez AWS, les deux étant reliés. Quel mode ?", "Cloud hybride."],
+ ["Plusieurs hôpitaux partagent une plateforme qui respecte les mêmes règles. Quel mode ?", "Cloud communautaire."],
+ ["Cite les 5 caractéristiques avec tes mots.", "Je me sers seul ; accessible par le réseau ; ressources partagées entre clients ; capacité qui monte et descend ; consommation mesurée."]],
+[["Proxmox VE est un hyperviseur :", "de type 1", "de type 2", "de conteneurs uniquement", "Il s'installe directement sur la machine."],
+ ["Utiliser AWS et Azure en même temps, c'est :", "du multicloud", "un cloud privé", "un cloud communautaire", "Plusieurs fournisseurs."],
+ ["Laquelle est une caractéristique du cloud ?", "Service mesuré", "Matériel acheté par le client", "Capacité fixe", "On paie ce qu'on consomme."],
+ ["Un cloud réservé à une seule entreprise est :", "privé", "public", "communautaire", "Une seule organisation."]],
+{ nom: "Choisir le cloud d'une PME", contexte: "Une PME a un vieux serveur, des données de paie sensibles et un site web très visité en décembre.",
+ taches: ["Lister les besoins de l'entreprise", "Classer chaque application : interne ou cloud", "Choisir un mode de déploiement et le justifier", "Créer 2 VM sur Proxmox ou VMware pour simuler le serveur interne et le serveur web"],
+ preuve: ["Note de décision d'une page", "Schéma"] });
+
+C("services", 3, "Modèles de services et services d'un site web",
+["<strong>IaaS</strong> : on loue la machine virtuelle, on gère le système (Amazon EC2). C'est un terrain viabilisé.",
+ "<strong>PaaS</strong> : on apporte le code, la plateforme gère le serveur (Elastic Beanstalk). <strong>SaaS</strong> : on utilise le logiciel (Gmail, Microsoft 365).",
+ "<strong>CaaS</strong> : on exécute des conteneurs (Amazon ECS, EKS). <strong>FaaS</strong> : une fonction s'exécute sur événement (AWS Lambda, 15 minutes au maximum). <strong>XaaS</strong> : tout « en tant que service ».",
+ "Cinq services pour un même site : nom de domaine (Route 53), calcul (EC2), fichiers (S3), base de données (RDS), identité et accès (IAM).",
+ "Serveur du site : la machine ou le service qui répond aux visiteurs. Serveur de l'entreprise : interne, pour les employés (comptes, fichiers).",
+ "Choisir : plus on veut de contrôle, plus on va vers IaaS ; moins on veut administrer, plus on va vers SaaS."],
+String.raw`aws sts get-caller-identity     (qui suis-je ?)
+aws ec2 describe-instances      (mes machines)
+aws s3 ls                       (mes compartiments)`,
+["En IaaS, les mises à jour du système restent à ta charge.",
+ "Serverless ne veut pas dire sans serveur : c'est le fournisseur qui le gère."],
+[["Classe : Gmail, une VM EC2, AWS Lambda.", "SaaS, IaaS, FaaS."],
+ ["Redimensionner une photo à chaque envoi : quel modèle ?", "FaaS : la fonction ne tourne que lorsqu'une photo arrive."],
+ ["Décris le trajet d'un visiteur qui affiche une page avec une photo.", "DNS donne l'adresse, le serveur répond, lit la base de données et la photo est servie depuis le stockage objet, avec des droits contrôlés."]],
+[["En IaaS, qui met à jour le système de la VM ?", "Le client", "Le fournisseur", "Personne", "Le fournisseur gère le matériel et l'hyperviseur."],
+ ["Microsoft 365 est un exemple de :", "SaaS", "IaaS", "FaaS", "Logiciel prêt à l'emploi."],
+ ["AWS Lambda correspond à :", "FaaS", "CaaS", "SaaS", "Des fonctions déclenchées par des événements."],
+ ["CaaS sert à exécuter :", "des conteneurs", "des câbles réseau", "des boîtes mail", "Containers as a Service."],
+ ["Quel service AWS gère les noms de domaine ?", "Route 53", "S3", "RDS", "Service DNS."]],
+{ nom: "Un site, trois modèles", contexte: "Héberger le même petit site de trois manières et comparer.",
+ taches: ["Version IaaS : Apache sur une VM", "Version CaaS : le même site dans un conteneur", "Version sans serveur : site statique (GitHub Pages)", "Comparer travail d'administration, coût et contrôle"],
+ preuve: ["Tableau comparatif", "Captures des trois versions"] });
+
+C("stockaws", 3, "Stockage cloud : trois formes, chaud et froid",
+["Bloc (EBS) : le disque dur d'une VM. Fichier (EFS) : un dossier partagé. Objet (S3) : des fichiers avec leurs informations, rangés dans un compartiment.",
+ "Stockage chaud : souvent lu, accès immédiat, plus cher à conserver. Froid : rarement lu, moins cher à conserver, mais la lecture coûte ou demande un délai.",
+ "Classes S3 : Standard, Standard-IA, Glacier Instant Retrieval, Glacier Flexible Retrieval, Glacier Deep Archive.",
+ "Cycle de vie d'un album photo : envoi en Standard ; après 30 jours en Standard-IA ; après 90 jours en Glacier ; suppression seulement selon la règle décidée."],
+String.raw`aws s3 cp photo.jpg s3://MON-COMPARTIMENT/album/
+aws s3 ls s3://MON-COMPARTIMENT/album/
+aws s3api get-bucket-lifecycle-configuration --bucket MON-COMPARTIMENT`,
+["Un compartiment rendu public par erreur expose toutes les données concernées.",
+ "Les classes froides ont une durée minimale facturée : supprimer trop tôt ne fait pas économiser.",
+ "La réplication n'est pas une sauvegarde : une suppression peut être répercutée."],
+[["Où ranger : le disque système d'une VM, des photos, un dossier commun à 2 serveurs Linux ?", "Bloc, objet, fichier."],
+ ["Une facture de 7 ans consultée presque jamais : chaud ou froid ?", "Froid (archive)."]],
+[["S3 est un stockage :", "objet", "bloc", "en mémoire", "Des objets dans des compartiments."],
+ ["Le disque d'une VM EC2 est un stockage :", "bloc", "objet", "de messagerie", "Amazon EBS."],
+ ["Les photos rarement consultées vont en :", "stockage froid", "mémoire RAM", "stockage chaud", "Moins cher à conserver."],
+ ["Une règle de cycle de vie sert à :", "déplacer ou supprimer les objets selon leur âge", "créer des utilisateurs", "ouvrir des ports", "Automatisation du rangement."]],
+{ nom: "Cycle de vie d'un album photo", contexte: "Un photographe veut garder ses albums sans payer le prix fort.",
+ taches: ["Dessiner les étapes chaud, tiède, froid, suppression", "Écrire la règle de cycle de vie", "Bloquer l'accès public", "Estimer le coût avec AWS Pricing Calculator"],
+ preuve: ["Schéma du cycle de vie", "Estimation de coût"] });
+
+C("haz", 3, "Régions, zones, scalabilité et pannes",
+["Région : une zone géographique (Paris : eu-west-3). Zone de disponibilité : un ou plusieurs centres de données isolés dans la région.",
+ "Scalabilité : pouvoir grandir. Verticale : une machine plus grosse. Horizontale : plus de machines.",
+ "Élasticité : ajouter ET retirer automatiquement selon la demande. Auto Scaling le fait avec un minimum, un souhaité et un maximum.",
+ "Résilience : 2 VM dans 2 zones derrière un répartiteur de charge. Si une zone tombe, l'autre continue de répondre.",
+ "La base de données et les fichiers doivent aussi survivre : RDS Multi-AZ, S3. Un disque EBS reste dans une seule zone."],
+String.raw`aws ec2 describe-availability-zones --region eu-west-3
+aws autoscaling describe-auto-scaling-groups`,
+["Deux VM dans la même zone ne protègent pas d'une panne de zone.",
+ "Plusieurs zones ne protègent pas d'une suppression par erreur : il faut des sauvegardes.",
+ "Auto Scaling sans maximum raisonnable peut faire grimper la facture."],
+[["La zone A tombe en panne : que se passe-t-il avec 2 VM réparties et un répartiteur ?", "Le répartiteur envoie tout vers la zone B ; Auto Scaling recrée de la capacité. Il faut que la VM restante tienne la charge en attendant."],
+ ["Passer de 4 Go à 16 Go de RAM : quelle scalabilité ?", "Verticale."]],
+[["Ajouter des serveurs, c'est la scalabilité :", "horizontale", "verticale", "froide", "Plus de machines."],
+ ["L'élasticité permet :", "d'ajouter et retirer selon la demande", "de chiffrer les disques", "de changer de nom de domaine", "La capacité suit la charge."],
+ ["Pour survivre à la panne d'une zone, on met les VM :", "dans au moins deux zones", "sur le même hôte", "dans la même zone", "Isolation des pannes."],
+ ["eu-west-3 désigne :", "la région de Paris", "une machine virtuelle", "un compartiment", "Région AWS."]],
+{ nom: "Répartir les VM entre deux zones", contexte: "Le site de l'entreprise ne doit plus tomber avec un seul serveur.",
+ taches: ["Dessiner l'architecture avec 2 zones", "Simuler 2 serveurs web et un répartiteur en VM", "Éteindre un serveur et vérifier que le site répond", "Rédiger le rapport de panne"],
+ preuve: ["Schéma", "Capture avant et après la panne"] });
+
+C("secaws", 3, "Identité, protection des données et facture AWS",
+["IAM : utilisateurs, groupes, rôles et politiques. Moindre privilège. MFA sur le compte racine, qu'on n'utilise pas au quotidien.",
+ "Responsabilité partagée : AWS protège l'infrastructure ; le client protège ses données, ses accès et sa configuration (et le système s'il utilise une VM).",
+ "Protéger les données : chiffrement au repos et en transit, sauvegardes, versions, droits limités.",
+ "Lire une facture : service, région, quantité (heures, Go par mois, requêtes, transfert sortant), montant. Outils : Billing and Cost Management, Cost Explorer, Budgets.",
+ "Avant tout exercice réel : vérifier les conditions de l'offre gratuite, créer une alerte de budget, supprimer les ressources après."],
+String.raw`aws iam list-users
+aws s3api get-public-access-block --bucket MON-COMPARTIMENT
+aws budgets describe-budgets --account-id 123456789012`,
+["Une clé d'accès publiée sur GitHub peut être exploitée en quelques minutes.",
+ "Une VM arrêtée coûte encore : ses disques restent facturés.",
+ "Une alerte de budget prévient, elle ne coupe pas les services."],
+[["Facture fictive : VM 720 h à 0,01 $, disque 30 Go à 0,10 $ le Go par mois. Total ?", "7,20 $ + 3,00 $ = 10,20 $ (tarifs inventés pour l'exercice)."],
+ ["Un stagiaire doit seulement lire un compartiment : quels droits ?", "Une politique en lecture seule limitée à ce compartiment."]],
+[["Sur le compte racine, on active :", "le MFA", "un partage public", "Telnet", "Double authentification."],
+ ["Qui configure les droits d'accès aux données ?", "Le client", "AWS seul", "Le fournisseur Internet", "Responsabilité partagée."],
+ ["Pour être prévenu d'une dépense trop élevée :", "AWS Budgets", "Route 53", "EBS", "Alertes de budget."],
+ ["Une VM EC2 arrêtée :", "peut encore coûter (disques)", "ne coûte jamais rien", "est supprimée", "Le stockage reste."]],
+{ nom: "Audit d'un compte cloud", contexte: "La direction trouve la facture trop élevée et veut savoir qui a accès.",
+ taches: ["Analyser une facture fictive ligne par ligne", "Repérer les ressources inutiles", "Définir les groupes et les droits IAM", "Créer une alerte de budget (ou en décrire les étapes)"],
+ preuve: ["Rapport d'audit", "Matrice des accès"] });
+
 const FINAL = { nom: "Projet final : l'infrastructure NovaTech", contexte: "Tout assembler sur Proxmox ou VMware.",
  taches: ["Pare-feu avec WAN, LAN et DMZ", "Contrôleur de domaine, DNS et DHCP", "Serveur de fichiers, GPO et sauvegarde", "Apache et vsftpd en DMZ", "Simuler 3 pannes et rédiger les rapports d'incident"],
  preuve: ["Dossier d'architecture", "Plan d'adressage", "Vidéo de démonstration de 3 minutes"] };
@@ -361,4 +471,7 @@ const TICKETS = [
 ["Un utilisateur ne voit pas le lecteur P:.", "gpresult /r, OU du compte, appartenance au groupe (rouvrir la session), ciblage, accès \\\\serveur\\partage."],
 ["« Accès refusé » sur un partage alors que l'utilisateur est dans le bon groupe.", "Fermer et rouvrir la session (jeton), droits de partage et NTFS, refus explicite, onglet Accès effectif."],
 ["La jonction au domaine échoue.", "DNS du client vers le DC, résolution de corp.lan, heure synchronisée (Kerberos : 5 min), réseau."],
-["Apache ne redémarre pas après modification.", "apache2ctl configtest, journalctl -u apache2, port 80 déjà pris (ss -tulpn)."]];
+["Apache ne redémarre pas après modification.", "apache2ctl configtest, journalctl -u apache2, port 80 déjà pris (ss -tulpn)."],
+["Le site ne répond plus depuis qu'un centre de données est en panne.", "Vérifier l'état du fournisseur, le répartiteur, les cibles saines, la présence d'une VM et d'une base dans une autre zone, puis documenter."],
+["La facture AWS a doublé ce mois-ci.", "Cost Explorer par service et région, ressources oubliées, transfert sortant, maximum d'Auto Scaling, puis vérifier qu'aucune clé n'a fuité."],
+["Les photos d'un compartiment sont visibles par tout le monde.", "Activer le blocage de l'accès public, relire la politique, vérifier les journaux d'accès et prévenir le responsable de la sécurité."]];

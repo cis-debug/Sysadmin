@@ -144,6 +144,12 @@ const pages = {
     app.innerHTML = `<h1>Pannes d'entreprise</h1><p>Écris ta méthode sur papier, puis compare.</p>` +
       TICKETS.map(([t, a], i) => `<div class="card"><strong>Ticket #${101 + i}</strong><p>${esc(t)}</p><details><summary>Démarche attendue</summary><p>${esc(a)}</p></details></div>`).join("");
   },
+  profil() {
+    const skills = [["Réseaux", "Adressage IP, DNS, DHCP, OSI et TCP/IP, Cisco (VLAN, ACL, NAT), pare-feu"], ["Windows Server", "Active Directory, GPO, NTFS et partages, sauvegarde, WDS, PowerShell"], ["Linux", "Commandes, droits, Apache 2, vsFTPd"], ["Cloud et AWS", "Modèles de services, stockage, disponibilité, identité, coûts"]];
+    const soft = [["Rigueur", "Je note mes configurations et je teste avant de conclure."], ["Résolution de problèmes", "Je diagnostique dans l'ordre : câble, IP, passerelle, DNS, service."], ["Communication", "Je cherche à expliquer une panne avec des mots simples."], ["Curiosité", "Je monte un labo pour comprendre ce que je configure."]];
+    const cards = l => `<div class="grid">${l.map(([t, d]) => `<div class="card"><h3>${t}</h3><p>${d}</p></div>`).join("")}</div>`;
+    app.innerHTML = `<h1>Profil</h1><p>En formation en administration systèmes et réseaux.</p><h2>Compétences en cours d'acquisition</h2>${cards(skills)}<h2>Soft skills</h2>${cards(soft)}`;
+  },
   outils() {
     app.innerHTML = `<h1>Outils de calcul</h1>
       <div class="card"><h3>Sous-réseau et binaire</h3><input id="ip" value="192.168.10.77" aria-label="Adresse IP"> / <input id="pf" type="number" min="1" max="30" value="26" aria-label="Préfixe"><pre id="net"></pre></div>
